@@ -59,22 +59,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   pointer-events: none;
 }
 html[data-look="storm"] :is(body, body.is-dark) { --bg: #0a0a0a; --fg: #ecebe6; --red: #c6ff1a; --on-red: #0b0b0b; }
-/* фактура поверх фона (камень/бетон: пятна и тонкие царапины), чтобы фон не был однотонным.
-   Серая бесшовная плитка: 50% серого — нейтрально, светлее/темнее — проявляется через hard-light */
-html:not(.no-3d)[data-look="storm"] body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: url(../img/bg-texture.jpg) 0 0 / 1024px repeat;
-  mix-blend-mode: hard-light;
-}
 /* телефоны: вместо шейдера — неподвижный кадр того же фона; после первого экрана он чуть темнеет */
 html.no-3d[data-look="storm"] body::before,
 html.no-3d[data-look="storm"] body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
 }
-html.no-3d[data-look="storm"] body::before {
-  background: url(../img/bg-texture.jpg) 0 0 / 768px repeat, url(../img/bg-storm.jpg) center / cover no-repeat;
-  background-blend-mode: hard-light, normal;
-}
+html.no-3d[data-look="storm"] body::before { background: url(../img/bg-storm.jpg) center / cover no-repeat; }
 html.no-3d[data-look="storm"] body::after { background: #000; opacity: 0; transition: opacity .8s ease; }
 html.no-3d[data-look="storm"] body.is-scrolled::after { opacity: .2; }
 
