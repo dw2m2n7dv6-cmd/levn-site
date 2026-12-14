@@ -134,7 +134,7 @@ main > section { position: relative; padding-left: var(--pad); padding-right: va
 }
 .title span, .contact__title span { color: var(--red); }
 /* stipple-свечение (фильтр в index.html): свой слой, чтобы фильтр не пересчитывался при прокрутке */
-.title span, .contact__title span { display: inline-block; transform: translateZ(0); }
+.title span, .contact__title span { display: inline-block; transform: translateZ(0); font-weight: 900; }
 .fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* ---------- HERO ---------- */
@@ -161,7 +161,7 @@ main > section { position: relative; padding-left: var(--pad); padding-right: va
 }
 .hero__word > span { display: inline-block; will-change: transform; }
 .hero__gap { width: calc(var(--hs) * 2.1); height: calc(var(--hs) * 1.1); flex: none; }
-.hero__edit { color: var(--red); font-style: italic; font-weight: 600; letter-spacing: -.03em; }
+.hero__edit { color: var(--red); font-style: italic; font-weight: 900; letter-spacing: -.03em; }
 .hero__bottom {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
   position: relative; z-index: 3;
