@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026121501501">
+  <link rel="stylesheet" href="css/style.css?v=2026121501601">
   <!-- three.js r162 — последняя версия с поддержкой WebGL1 (нужно для слабых/виртуальных видеокарт) -->
   <script type="importmap">
     {
@@ -48,7 +48,7 @@
       <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b"/>
       <!-- крупные пятна света (частота задаётся скриптом от размера шрифта) -->
       <feTurbulence class="blob" type="fractalNoise" baseFrequency=".01" numOctaves="2" seed="11" result="l0"/>
-      <feColorMatrix in="l0" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4.2 0 0 0 -1.55" result="l"/>
+      <feColorMatrix in="l0" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.0 0 0 0 -0.3" result="l"/>
       <!-- свет = пятно × глубина: у края буквы всегда чистый красный -->
       <feComponentTransfer in="b" result="d"><feFuncA type="linear" slope="2.2" intercept="-1.1"/></feComponentTransfer>
       <feComposite in="d" in2="l" operator="arithmetic" k1="1" result="L"/>
@@ -194,7 +194,7 @@
             f.id = id;
             f.querySelector('feGaussianBlur').setAttribute('stdDeviation', sd);
             // пятна света — примерно по одному на букву
-            f.querySelector('.blob').setAttribute('baseFrequency', (1 / (fs * 1.1)).toFixed(4));
+            f.querySelector('.blob').setAttribute('baseFrequency', (1 / (fs * 0.75)).toFixed(4));
             src.parentNode.appendChild(f);
             made[id] = true;
           }
@@ -208,7 +208,7 @@
   </script>
   <script>
     (function () {
-      var V = '2026121501501';
+      var V = '2026121501601';
       function load(src, isModule) {
         return new Promise(function (resolve, reject) {
           var s = document.createElement('script');
