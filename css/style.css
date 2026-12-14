@@ -136,6 +136,16 @@ main > section { position: relative; padding-left: var(--pad); padding-right: va
 /* stipple-свечение (фильтр в index.html): свой слой, чтобы фильтр не пересчитывался при прокрутке */
 .title span, .contact__title span { display: inline-block; transform: translateZ(0); font-weight: 900; }
 .fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* распыление по углам заголовков (копия текста с фильтром #spray, см. index.html): за текстом, только в двух углах */
+.title, .contact__title { width: fit-content; }
+spray-fx {
+  position: absolute; inset: -.45em; padding: .45em; z-index: -1;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+  transform: translateZ(0);
+  -webkit-mask-image: radial-gradient(42% 72% at 0% 100%, #000 20%, transparent 100%), radial-gradient(34% 72% at 100% 0%, #000 20%, transparent 100%);
+          mask-image: radial-gradient(42% 72% at 0% 100%, #000 20%, transparent 100%), radial-gradient(34% 72% at 100% 0%, #000 20%, transparent 100%);
+}
+spray-fx span { transform: none; }
 
 /* ---------- HERO ---------- */
 .hero {
