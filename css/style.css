@@ -133,40 +133,9 @@ main > section { position: relative; padding-left: var(--pad); padding-right: va
   line-height: 1; letter-spacing: -.045em;
 }
 .title span, .contact__title span { color: var(--red); }
-/* «раскалённые» красные слова (как Solace-эффект): светлая сердцевина, красное свечение смазано вниз-вправо,
-   за словом — мягкая красная дымка. Свечение и дымка «дышат»: анимируются только opacity/transform —
-   браузер двигает готовые слои, текст и размытие не перерисовываются (не лагает) */
-.title span, .contact__title span { font-weight: 900; }
-:is(.title, .contact__title, .hero__edit) .glow {
-  position: relative; display: inline-block; isolation: isolate;
-  color: #fff1ec;
-  text-shadow: 0 0 1px #fff, 0 0 .06em rgba(255, 60, 40, 1), .03em .05em .14em rgba(227, 18, 11, .95);
-}
-.glow::before, .glow::after { content: ""; position: absolute; pointer-events: none; z-index: -1; will-change: transform, opacity; }
-/* смазанное свечение — копия слова, размытая один раз */
-.glow::before {
-  content: attr(data-text); inset: 0;
-  color: #ff1a0a; filter: blur(.12em);
-  transform: translate(.04em, .06em) scaleY(1.06);
-  animation: glow-drift 5.5s ease-in-out infinite alternate;
-}
-/* дымка за словом */
-.glow::after {
-  inset: -55% -25%;
-  background: radial-gradient(closest-side, rgba(227, 18, 11, .5), rgba(227, 18, 11, .16) 55%, rgba(227, 18, 11, 0));
-  animation: glow-haze 7s ease-in-out infinite alternate;
-}
-@keyframes glow-drift {
-  0%   { opacity: .7;  transform: translate(.02em, .03em) scaleY(1.02); }
-  100% { opacity: 1;   transform: translate(.07em, .1em) scaleY(1.1); }
-}
-@keyframes glow-haze {
-  0%   { opacity: .55; transform: translate(-3%, -2%) scale(.92); }
-  100% { opacity: 1;   transform: translate(4%, 5%) scale(1.08); }
-}
-@media (prefers-reduced-motion: reduce) { .glow::before, .glow::after { animation: none; } }
-/* при выделении — обычный вид, без свечения */
-.glow::selection { text-shadow: none; }
+/* stipple-свечение (фильтр в index.html): свой слой, чтобы фильтр не пересчитывался при прокрутке */
+.title span, .contact__title span { display: inline-block; transform: translateZ(0); font-weight: 900; }
+.fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* ---------- HERO ---------- */
 .hero {
@@ -193,9 +162,6 @@ main > section { position: relative; padding-left: var(--pad); padding-right: va
 .hero__word > span { display: inline-block; will-change: transform; }
 .hero__gap { width: calc(var(--hs) * 2.1); height: calc(var(--hs) * 1.1); flex: none; }
 .hero__edit { color: var(--red); font-style: italic; font-weight: 900; letter-spacing: -.03em; }
-/* у «edit» маска для появления (overflow: hidden) — даём свечению место внутри неё; дымку не показываем, её обрезало бы */
-.hero__edit { padding: .3em .35em .35em .25em; margin: -.3em -.35em -.35em -.25em; }
-.hero__edit .glow::after { display: none; }
 .hero__bottom {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
   position: relative; z-index: 3;
