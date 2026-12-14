@@ -11,7 +11,8 @@ const TEX = 512;       // разрешение лицевой текстуры �
 const SIZE = 1.6;      // сторона плитки (единицы сцены)
 const DEPTH = 0.32;    // толщина
 const WHITE = new THREE.Color(0xffffff); // гравировка светится белым всегда…
-const LIME = new THREE.Color(0xc6ff1a);  // …и лаймом при наведении
+// …и цветом акцента сайта при наведении (берётся из CSS-переменной --red)
+const LIME = new THREE.Color((getComputedStyle(document.body).getPropertyValue('--red') || '#e3120b').trim());
 // раскладка группой: x, y, наклоны (rx, ry, rz) — как россыпь в референсе
 const LAYOUT = [
   { x: -1.12, y: 1.02, rx: 0.30, ry: 0.34, rz: 0.10 },

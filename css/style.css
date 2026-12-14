@@ -51,22 +51,27 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none; }
 .progress i { display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(0); }
 
-/* ---------- оформление «Шторм» (html[data-look="storm"]): живой фон js/bg.js, тёмная тема, лаймовый акцент ---------- */
+/* ---------- оформление (html[data-look]): живой фон js/bg.js, тёмная тема, акцент ---------- */
 .bg {
   position: fixed; inset: 0;
   width: 100vw; height: calc(100 * var(--vh));
   z-index: -1; /* над фоном страницы, под всем контентом */
   pointer-events: none;
 }
-html[data-look="storm"] :is(body, body.is-dark) { --bg: #0a0a0a; --fg: #ecebe6; --red: #c6ff1a; --on-red: #0b0b0b; }
+/* «Чёрный шёлк» (noir, по умолчанию): красный акцент; «Шторм» (storm): лаймовый */
+html[data-look] :is(body, body.is-dark) { --bg: #0a0a0a; --fg: #ecebe6; }
+html[data-look="noir"] :is(body, body.is-dark) { --red: #e3120b; --on-red: #ffffff; }
+html[data-look="storm"] :is(body, body.is-dark) { --red: #c6ff1a; --on-red: #0b0b0b; }
 /* телефоны: вместо шейдера — неподвижный кадр того же фона; после первого экрана он чуть темнеет */
-html.no-3d[data-look="storm"] body::before,
-html.no-3d[data-look="storm"] body::after {
+html.no-3d[data-look] body::before,
+html.no-3d[data-look] body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
 }
-html.no-3d[data-look="storm"] body::before { background: url(../img/bg-storm.jpg) center / cover no-repeat; }
-html.no-3d[data-look="storm"] body::after { background: #000; opacity: 0; transition: opacity .8s ease; }
-html.no-3d[data-look="storm"] body.is-scrolled::after { opacity: .2; }
+html.no-3d[data-look] body::before { background: center / cover no-repeat; }
+html.no-3d[data-look="noir"] body::before { background-image: url(../img/bg-noir.jpg); }
+html.no-3d[data-look="storm"] body::before { background-image: url(../img/bg-storm.jpg); }
+html.no-3d[data-look] body::after { background: #000; opacity: 0; transition: opacity .8s ease; }
+html.no-3d[data-look] body.is-scrolled::after { opacity: .2; }
 
 /* ---------- лоадер ---------- */
 .loader {

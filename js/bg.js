@@ -1,10 +1,21 @@
 /* =========================================================
-   Живой фон «Шторм»: полноэкранный шейдер (WebGL1) под всем сайтом —
+   Живой фон. Два оформления (выбор — <html data-look>, см. LOOKS):
+   «Чёрный шёлк» (noir, SILK) — глянцевые складки, по ним бегут блики от курсора;
+   «Шторм» (storm, FOG): полноэкранный шейдер (WebGL1) под всем сайтом —
    грозовое небо, облака, хребты в дымке. Реагирует на курсор (параллакс),
    прокрутку (скорость разгоняет облака и туман, земля уходит вниз, фон слегка темнеет)
    и наведение на работы (вспышка акцента у курсора).
    (Другие варианты — шёлк, воронка, светлый туман — есть в истории git.)
    ========================================================= */
+
+export const LOOKS = {
+  noir:  { mode: 'SILK', dark: true, accent: '#e3120b' },
+  storm: { mode: 'FOG',  dark: true, accent: '#c6ff1a' },
+};
+export function currentLook() {
+  const id = document.documentElement.dataset.look;
+  return { id: LOOKS[id] ? id : 'noir', ...(LOOKS[id] || LOOKS.noir) };
+}
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
@@ -37,8 +48,36 @@ float fbm(vec2 p) {
   return v;
 }
 
+/* ---------- SILK: глянцевые складки, по ним бегут блики ---------- */
+float silkH(vec2 p, float t) {
+  vec2 q = p;
+  q += 0.28 * vec2(sin(q.y * 1.6 + t * 0.9), sin(q.x * 1.2 - t * 0.7));
+  float h = sin(q.x * 2.1 + q.y * 1.2 + t) * 0.55;
+  h += sin(-q.x * 1.0 + q.y * 2.7 - t * 1.3 + sin(q.x * 1.4 + t) * 1.3) * 0.32;
+  h += sin(length(q - vec2(0.7, -0.35)) * 3.6 - t * 1.6) * 0.14;
+  return h;
+}
 vec3 scene(vec2 p, out float strength) {
   float t = uPhase;
+#if defined(SILK)
+  p = p * 1.45 + uMouse * vec2(0.06, -0.05);
+  float e = 0.003;
+  float h = silkH(p, t);
+  vec2 g = vec2(silkH(p + vec2(e, 0.0), t) - h, silkH(p + vec2(0.0, e), t) - h) / e;
+  vec3 n = normalize(vec3(-g * 0.75, 1.0));
+  vec3 L = normalize(vec3(-0.45 + uMouse.x * 0.7, 0.55 - uMouse.y * 0.5, 0.75));
+  float dif = clamp(dot(n, L), 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 42.0);
+  float fres = pow(1.0 - n.z, 1.5);
+  // композиция: складки сильнее справа-сверху, слева у текста спокойнее
+  float comp = smoothstep(-1.1, 0.7, p.x * 0.9 + p.y * 0.5);
+  strength = comp;
+  float soft = pow(dif, 4.0);
+  vec3 dark = vec3(0.025) + vec3(0.42) * soft + vec3(1.0) * spec + uAccent * fres * 0.12;
+  vec3 light = vec3(0.935, 0.932, 0.915) * (0.60 + 0.40 * pow(dif, 1.6)) + vec3(0.12) * spec;
+  vec3 baseC = mix(vec3(0.925, 0.922, 0.905), vec3(0.03), uDark);
+  return mix(baseC, mix(light, dark, uDark), 0.3 + 0.7 * comp);
+#else
   // FOG: туманный пейзаж — небо, облака, хребты в дымке; при прокрутке земля уходит вниз
   vec3 skyD = mix(vec3(0.16, 0.165, 0.175), vec3(0.50, 0.505, 0.51), smoothstep(-0.45, 0.7, p.y));
   vec3 skyL = mix(vec3(0.97, 0.968, 0.958), vec3(0.86, 0.862, 0.855), smoothstep(-0.4, 0.7, p.y));
@@ -68,14 +107,20 @@ vec3 scene(vec2 p, out float strength) {
     col = mix(col, sky * mix(1.02, 1.15, uDark), band * 0.75);
   }
   return col;
+#endif
 }
 
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
   float strength;
   vec3 col = scene(p, strength);
+#if defined(SILK)
+  // под контентом шёлк затихает, чтобы не мешать тексту
+  col = mix(col, mix(vec3(0.04), col, 0.45), uCalm);
+#else
   // при первой прокрутке фон чуть темнеет (за первый экран)
   col *= 1.0 - 0.2 * smoothstep(0.0, 1.0, uScroll);
+#endif
   // виньетка
   vec2 v = gl_FragCoord.xy / uRes - 0.5;
   col *= 1.0 - dot(v, v) * mix(0.12, 0.6, uDark);
@@ -106,7 +151,7 @@ export function createBackground(look) {
   try {
     prog = gl.createProgram();
     gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, `#define ${look.mode}\n${FRAG}`));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
   } catch (err) {
@@ -129,7 +174,7 @@ export function createBackground(look) {
   document.body.prepend(canvas);
 
   // фон мягкий — рендерим в пониженном разрешении (слабая видеокарта), браузер растягивает
-  const SCALE = 0.4;
+  const SCALE = look.mode === 'FOG' ? 0.4 : 0.5;
   function resize() {
     canvas.width = Math.max(2, Math.round(innerWidth * SCALE));
     canvas.height = Math.max(2, Math.round(innerHeight * SCALE));

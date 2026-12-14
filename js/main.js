@@ -51,8 +51,12 @@ const MODEL_SIZE = 3.6; // размер модели по самой длинн�
 // На них: без 3D, без плавного скролла Lenis (родной скролл iOS/Android плавнее и не лагает в Telegram).
 const NO_3D = document.documentElement.classList.contains('no-3d');
 
-// Оформление «Шторм»: живой фон (js/bg.js), тёмная тема, акцент — кислотный лайм
-const LOOK = NO_3D ? null : { dark: true, accent: '#c6ff1a' };
+// Оформление (<html data-look>): «Чёрный шёлк» — noir (по умолчанию) или «Шторм» — storm; см. LOOKS в bg.js
+const LOOK_ID = document.documentElement.dataset.look === 'storm' ? 'storm' : 'noir';
+const LOOK = NO_3D ? null : { id: LOOK_ID, ...{
+  noir: { mode: 'SILK', dark: true, accent: '#e3120b' },
+  storm: { mode: 'FOG', dark: true, accent: '#c6ff1a' },
+}[LOOK_ID] };
 const BASE_DARK = !!(LOOK && LOOK.dark);
 let bg = null;
 // bg.js грузим с той же меткой версии (?v=…), что и main.js, — чтобы кэш не подсунул старый файл
