@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026121501301">
+  <link rel="stylesheet" href="css/style.css?v=2026121501401">
   <!-- three.js r162 — последняя версия с поддержкой WebGL1 (нужно для слабых/виртуальных видеокарт) -->
   <script type="importmap">
     {
@@ -40,6 +40,23 @@
   </script>
 </head>
 <body>
+  <!-- «stipple gradient» для красных слов в заголовках: изнутри штрихов проступает свечение из точек.
+       Статичный SVG-фильтр (рисуется один раз); размытие подстраивается под размер шрифта скриптом ниже -->
+  <svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="stipple" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="1" seed="7" result="n0"/>
+      <feColorMatrix in="n0" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="n"/>
+      <feComposite in="b" in2="n" operator="arithmetic" k2="1" k3="1.0" k4="-0.80" result="m1"/>
+      <feComponentTransfer in="m1" result="t1"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+      <feComposite in="b" in2="n" operator="arithmetic" k2="1" k3="0.8" k4="-0.83" result="m2"/>
+      <feComponentTransfer in="m2" result="t2"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+      <feFlood flood-color="#ff7a1f"/><feComposite in2="t1" operator="in" result="o"/>
+      <feFlood flood-color="#ffe2b0"/><feComposite in2="t2" operator="in" result="c"/>
+      <feMerge result="all"><feMergeNode in="SourceGraphic"/><feMergeNode in="o"/><feMergeNode in="c"/></feMerge>
+      <feComposite in="all" in2="SourceAlpha" operator="in"/>
+    </filter>
+  </svg>
 
   <div class="loader" aria-hidden="true">
     <div class="loader__sweep"></div>
@@ -149,8 +166,35 @@
   <!-- Скрипты. Телефоны/планшеты (html.no-3d) получают только лёгкий js/mobile.js без библиотек.
        Компьютер — GSAP + ScrollTrigger + Lenis (локально в /vendor) и js/main.js с 3D-камерой. -->
   <script>
+    // размытие фильтра — от толщины штриха (размера шрифта), иначе на мелком заголовке свечения нет, на крупном — пятно
     (function () {
-      var V = '2026121501301';
+      var targets = document.querySelectorAll('.title span, .contact__title span, .hero__edit > span');
+      var src = document.getElementById('stipple');
+      if (!src || !targets.length) return;
+      var made = {};
+      function apply() {
+        targets.forEach(function (el) {
+          var fs = parseFloat(getComputedStyle(el).fontSize) || 60;
+          var sd = Math.max(1.5, Math.round(fs * 0.06 * 2) / 2);
+          var id = 'stipple-' + String(sd).replace('.', '_');
+          if (!made[id]) {
+            var f = src.cloneNode(true);
+            f.id = id;
+            f.querySelector('feGaussianBlur').setAttribute('stdDeviation', sd);
+            src.parentNode.appendChild(f);
+            made[id] = true;
+          }
+          el.style.filter = 'url(#' + id + ')';
+        });
+      }
+      apply();
+      var w = innerWidth;
+      addEventListener('resize', function () { if (innerWidth !== w) { w = innerWidth; apply(); } });
+    })();
+  </script>
+  <script>
+    (function () {
+      var V = '2026121501401';
       function load(src, isModule) {
         return new Promise(function (resolve, reject) {
           var s = document.createElement('script');

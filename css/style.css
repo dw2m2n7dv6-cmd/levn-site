@@ -133,6 +133,9 @@ main > section { position: relative; padding-left: var(--pad); padding-right: va
   line-height: 1; letter-spacing: -.045em;
 }
 .title span, .contact__title span { color: var(--red); }
+/* stipple-свечение (фильтр в index.html): свой слой, чтобы фильтр не пересчитывался при прокрутке */
+.title span, .contact__title span { display: inline-block; transform: translateZ(0); }
+.fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* ---------- HERO ---------- */
 .hero {
