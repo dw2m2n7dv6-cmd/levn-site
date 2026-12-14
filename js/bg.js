@@ -134,7 +134,7 @@ void main() {
   for (int i = 0; i < 5; i++) {
     vec2 d = (p - uLights[i].xy) / uLights[i].zw;
     float g = exp(-dot(d, d) * 1.1);
-    col = mix(col, uAccent, uLightA[i] * g * (0.12 + 0.02 * sin(uTime * 1.3 + float(i) * 1.7)));
+    col = mix(col, uAccent, uLightA[i] * g * (0.085 + 0.015 * sin(uTime * 1.3 + float(i) * 1.7)));
   }
   // плёночное зерно
   col += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 100.0) - 0.5) * 0.035;
