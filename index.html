@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026121501701">
+  <link rel="stylesheet" href="css/style.css?v=2026121501801">
   <!-- three.js r162 — последняя версия с поддержкой WebGL1 (нужно для слабых/виртуальных видеокарт) -->
   <script type="importmap">
     {
@@ -53,12 +53,12 @@
       <feColorMatrix in="n0" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="n"/>
       <feComposite in="d" in2="n" operator="arithmetic" k2="1" k3="0.5" k4="-0.25" result="m"/>
       <!-- плавный градиент: красный край → оранжевый → персиковый → кремовая сердцевина -->
-      <feComponentTransfer in="m" result="t1"><feFuncA type="linear" slope="5" intercept="-1.40"/></feComponentTransfer>
-      <feFlood flood-color="#ff5a14"/><feComposite in2="t1" operator="in" result="c1"/>
-      <feComponentTransfer in="m" result="t2"><feFuncA type="linear" slope="5" intercept="-2.60"/></feComponentTransfer>
-      <feFlood flood-color="#ffa24a"/><feComposite in2="t2" operator="in" result="c2"/>
-      <feComponentTransfer in="m" result="t3"><feFuncA type="linear" slope="5" intercept="-3.75"/></feComponentTransfer>
-      <feFlood flood-color="#ffe6b8"/><feComposite in2="t3" operator="in" result="c3"/>
+      <feComponentTransfer in="m" result="t1"><feFuncA type="linear" slope="5" intercept="-2.00"/></feComponentTransfer>
+      <feFlood flood-color="#ee3a10"/><feComposite in2="t1" operator="in" result="c1"/>
+      <feComponentTransfer in="m" result="t2"><feFuncA type="linear" slope="5" intercept="-3.10"/></feComponentTransfer>
+      <feFlood flood-color="#f2662a"/><feComposite in2="t2" operator="in" result="c2"/>
+      <feComponentTransfer in="m" result="t3"><feFuncA type="linear" slope="5" intercept="-4.00"/></feComponentTransfer>
+      <feFlood flood-color="#f39a5c"/><feComposite in2="t3" operator="in" result="c3"/>
       <feMerge result="all"><feMergeNode in="SourceGraphic"/><feMergeNode in="c1"/><feMergeNode in="c2"/><feMergeNode in="c3"/></feMerge>
       <feComposite in="all" in2="SourceAlpha" operator="in"/>
     </filter>
@@ -202,7 +202,7 @@
   </script>
   <script>
     (function () {
-      var V = '2026121501701';
+      var V = '2026121501801';
       function load(src, isModule) {
         return new Promise(function (resolve, reject) {
           var s = document.createElement('script');
