@@ -13,6 +13,8 @@ const DEPTH = 0.32;    // толщина
 const WHITE = new THREE.Color(0xffffff); // гравировка светится белым всегда…
 // …и цветом акцента сайта при наведении (берётся из CSS-переменной --red)
 const LIME = new THREE.Color((getComputedStyle(document.body).getPropertyValue('--red') || '#e3120b').trim());
+// насыщеннее: убираем примесь других каналов, иначе красный после тонмаппинга уходит в розовый
+{ const m = Math.max(LIME.r, LIME.g, LIME.b); [ 'r', 'g', 'b' ].forEach((k) => { LIME[k] = LIME[k] < m * 0.5 ? LIME[k] * 0.15 : LIME[k]; }); }
 // раскладка группой: x, y, наклоны (rx, ry, rz) — как россыпь в референсе
 const LAYOUT = [
   { x: -1.12, y: 1.02, rx: 0.30, ry: 0.34, rz: 0.10 },
@@ -209,7 +211,7 @@ export async function createTiles(host, items) {
       );
       mesh.position.z = Math.sin(t * 0.6 + phase) * 0.12 * k + h * 0.35;
       face.emissive.copy(WHITE).lerp(LIME, h);
-      face.emissiveIntensity = 0.3 + h * 0.85; // белое — тусклое, лайм — как раньше
+      face.emissiveIntensity = 0.3 + h * 0.55; // белое — тусклое; акцент — без пересвета (пересвеченный красный розовеет)
       tile.d = (tile.d || 0) + (dim - (tile.d || 0)) * (reduce ? 1 : easeD);
       face.color.setScalar(1 - tile.d * 0.35);
     });
