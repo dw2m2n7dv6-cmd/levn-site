@@ -521,8 +521,24 @@ function renderFrame(time, dtMs) {
       calm: smooth(THREE.MathUtils.clamp((scrollY / innerHeight - 0.35) / 0.6, 0, 1)),
       mouse: { x: mouse.sx, y: mouse.sy },
       focus: { x: rig.position.x / halfW, y: rig.position.y / halfH },
+      lights: glowLights(),
     });
   }
+}
+// красные слова заголовков подсвечивают фон (свет считает шейдер bg.js) — берём только видимые
+const glowEls = $$('.title span, .contact__title span, .hero__edit > span');
+function glowLights() {
+  const out = [];
+  for (const el of glowEls) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > innerHeight + 200 || !r.width) continue;
+    // сила — по прозрачности заголовка (пока он проявляется, свет тоже разгорается)
+    const head = el.closest('h1, h2');
+    const a = head ? +getComputedStyle(head).opacity : 1;
+    out.push({ x: r.left, y: r.top, w: r.width, h: r.height, a });
+    if (out.length === 5) break;
+  }
+  return out;
 }
 // вспышка акцента на фоне при наведении на работу
 let pulse = 0, pulseOn = false;

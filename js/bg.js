@@ -30,6 +30,9 @@ uniform vec2 uRes;
 uniform float uTime, uPhase, uScroll, uVel, uDark, uPulse, uCalm;
 uniform vec2 uMouse, uFocus;
 uniform vec3 uAccent;
+// свет от красных слов заголовков: xy — центр, zw — полуразмеры (в координатах p), uLightA — сила
+uniform vec4 uLights[5];
+uniform float uLightA[5];
 
 float hash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -127,6 +130,12 @@ void main() {
   // вспышка акцента у курсора (наведение на работы)
   vec2 m = vec2(uMouse.x, -uMouse.y) * vec2(uRes.x / uRes.y, 1.0) * 0.5;
   col = mix(col, uAccent, uPulse * 0.22 * exp(-length(p - m) * 3.0));
+  // красные слова светят на фон: мягкое пятно по форме слова, слегка «дышит»
+  for (int i = 0; i < 5; i++) {
+    vec2 d = (p - uLights[i].xy) / uLights[i].zw;
+    float g = exp(-dot(d, d) * 1.1);
+    col = mix(col, uAccent, uLightA[i] * g * (0.30 + 0.04 * sin(uTime * 1.3 + float(i) * 1.7)));
+  }
   // плёночное зерно
   col += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 100.0) - 0.5) * 0.035;
   gl_FragColor = vec4(col, 1.0);
@@ -169,6 +178,8 @@ export function createBackground(look) {
   const U = {};
   ['uRes', 'uTime', 'uPhase', 'uScroll', 'uVel', 'uDark', 'uPulse', 'uCalm', 'uMouse', 'uFocus', 'uAccent']
     .forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+  U.uLights = gl.getUniformLocation(prog, 'uLights[0]');
+  U.uLightA = gl.getUniformLocation(prog, 'uLightA[0]');
   gl.uniform3fv(U.uAccent, hex(look.accent));
 
   document.body.prepend(canvas);
@@ -185,6 +196,7 @@ export function createBackground(look) {
   addEventListener('resize', resize);
 
   let phase = 0;
+  const lightV = new Float32Array(20), lightA = new Float32Array(5);
   return {
     canvas,
     // s: { time, dt, scroll (экраны), vel (-1..1), dark (0..1), pulse, calm, mouse {x,y}, focus {x,y} в NDC }
@@ -201,6 +213,21 @@ export function createBackground(look) {
       gl.uniform1f(U.uCalm, s.calm);
       gl.uniform2f(U.uMouse, s.mouse.x, s.mouse.y);
       gl.uniform2f(U.uFocus, s.focus.x * aspect * 0.5, s.focus.y * 0.5);
+      // свет от слов: прямоугольники в px окна → координаты шейдера (центр экрана, единица — высота)
+      const L = s.lights || [];
+      for (let i = 0; i < 5; i++) {
+        const r = L[i];
+        if (r) {
+          const H = innerHeight;
+          lightV[i * 4] = (r.x + r.w / 2 - innerWidth / 2) / H;
+          lightV[i * 4 + 1] = -(r.y + r.h / 2 - H / 2) / H;
+          lightV[i * 4 + 2] = Math.max(r.w / H * 0.75, 0.05);
+          lightV[i * 4 + 3] = Math.max(r.h / H * 1.3, 0.05);
+          lightA[i] = r.a;
+        } else { lightA[i] = 0; lightV[i * 4 + 2] = lightV[i * 4 + 3] = 1; }
+      }
+      gl.uniform4fv(U.uLights, lightV);
+      gl.uniform1fv(U.uLightA, lightA);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };
