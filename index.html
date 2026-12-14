@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-look="noir">
+<html lang="ru" data-look="storm">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026121502501">
+  <link rel="stylesheet" href="css/style.css?v=2026121502701">
   <!-- three.js r162 — последняя версия с поддержкой WebGL1 (нужно для слабых/виртуальных видеокарт) -->
   <script type="importmap">
     {
@@ -176,6 +176,10 @@
     (function () {
       var targets = document.querySelectorAll('.title span, .contact__title span, .hero__edit > span');
       var src = document.getElementById('stipple');
+      // цвета объёма — под акцент оформления: «Шторм» — лайм, «Чёрный шёлк» — красный
+      var PAL = { storm: ['#d0ff3c', '#dcff6e', '#e8ffa3'], noir: ['#ee3a10', '#f2662a', '#f39a5c'] };
+      var pal = PAL[document.documentElement.dataset.look] || PAL.noir;
+      if (src) src.querySelectorAll('feFlood').forEach(function (f, i) { f.setAttribute('flood-color', pal[i]); });
       if (!src || !targets.length) return;
       var made = {};
       function apply() {
@@ -193,7 +197,7 @@
             made[id] = true;
           }
           // плюс красное свечение вокруг слова (glow); всё статично, рисуется один раз
-          el.dataset.fx = 'url(#' + id + ') drop-shadow(0 0 .06em rgba(255, 40, 20, .85)) drop-shadow(0 0 .28em rgba(227, 18, 11, .6))';
+          el.dataset.fx = 'url(#' + id + ')';
           el.style.filter = el.dataset.fx;
         });
       }
@@ -213,7 +217,7 @@
   </script>
   <script>
     (function () {
-      var V = '2026121502501';
+      var V = '2026121502701';
       function load(src, isModule) {
         return new Promise(function (resolve, reject) {
           var s = document.createElement('script');
